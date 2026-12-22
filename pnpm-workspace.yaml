@@ -6,6 +6,21 @@ packages:
   # example apps (including nested framework variants)
   - 'examples/**'
 
+# Do not run bigint-buffer-fixed's node-gyp install. Native toBigIntLE is the
+# CVE-2025-3194 surface; pnpm 10 already skips unapproved builds, and this
+# silences the ignored-build warning so the JS fallback stays the shipped path.
+ignoredBuiltDependencies:
+  - bigint-buffer
+  - bigint-buffer-fixed
+
+# Supply-chain cooldown: skip versions published in the last 7 days,
+# except Circle's own scopes.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - '@circlefin/*'
+  - '@circle-fin/*'
+  - '@crcl-main/*'
+
 catalog:
   typescript: 5.8.2
   '@types/node': ^24.0.0
@@ -27,9 +42,9 @@ catalogs:
     '@types/react-dom': 19.2.3
 
   vite:
-    vite: 5.4.18
+    vite: 6.4.6
     '@vitejs/plugin-react': 4.3.4
-    vite-plugin-node-polyfills: 0.21.0
+    vite-plugin-node-polyfills: 0.23.0
 
   web3:
     viem: 2.55.11
@@ -75,15 +90,30 @@ overrides:
   '@typescript-eslint/utils': 8.61.1
   '@vue/reactivity': 3.5.38
   '@vue/shared': 3.5.38
-  fast-xml-parser: 4.5.4
   # Scope by major so we don't cross-major force unrelated lines.
+  'fast-xml-parser@4': 4.5.7
   'flatted@3': 3.4.2
   'form-data@4': 4.0.6
-  shell-quote: 1.8.4
-  # Parent-scoped only — bare `ws` / `ws@N` rewrite wildcard peer ranges on
-  # isows / isomorphic-ws and leave the lockfile inconsistent.
-  # Trade-off: this list covers only parents present today. A new ws consumer
-  # will not be pinned — Dependabot re-alerts, then add it here.
+  shell-quote: 1.12.0
+  node-forge: 1.4.0
+  lodash: 4.18.1
+  lodash-es: 4.18.1
+  defu: 6.1.5
+  'picomatch@2': 2.3.2
+  # These versions are blocked by our package registry's policy:
+  # cross-spawn 7.0.6, handlebars 4.7.9 (ts-jest) and tar 6.2.1 (node-gyp, which
+  # never runs since bigint-buffer-fixed's build is ignored).
+  'cross-spawn@7': 7.1.2
+  'handlebars@4': 4.7.10
+  'tar@6': 7.5.24
+  # Stay on Babel 7.x; bare latest is 8.x.
+  '@babel/plugin-transform-modules-systemjs': 7.29.8
+  # No upstream patch for CVE-2025-3194. Exact alias to bigint-buffer-fixed@1.1.6;
+  # lockfile integrity pins the tarball. Do not bump without reviewing the fork.
+  # Runtime is the JS path — pnpm 10 does not run the fork's native rebuild.
+  bigint-buffer: npm:bigint-buffer-fixed@1.1.6
+  # Parent-scoped only — bare `ws` rewrites wildcard peers (isows /
+  # isomorphic-ws) and leaves the lockfile inconsistent.
   'web3-providers-ws>ws': 8.21.0
   'jsdom>ws': 8.21.0
   'ably>ws': 8.21.0
