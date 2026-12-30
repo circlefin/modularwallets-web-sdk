@@ -51,7 +51,7 @@ export async function executeRecovery(
   client: Client<Transport, Chain | undefined, SmartAccount | undefined>,
   params: ExecuteRecoveryParameters,
 ): Promise<SendUserOperationReturnType> {
-  const account = client.account ?? params.account
+  const account = params.account ?? client.account
   if (!account) {
     throw new Error('Account is required')
   }

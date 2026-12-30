@@ -49,7 +49,10 @@ export async function fetchFromApi<
   payload: Web3APIPayload<API, Method>,
   requestOptions?: RequestInit,
 ): Promise<JsonRpcResponseWithResult<ResultType>> {
-  const hostname = window?.location?.hostname || 'unknown'
+  const hostname =
+    typeof window !== 'undefined'
+      ? window.location?.hostname || 'unknown'
+      : 'unknown'
 
   /**
    * Determine the URI for the X-AppInfo header.

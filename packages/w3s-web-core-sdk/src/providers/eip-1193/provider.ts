@@ -83,25 +83,39 @@ export default class EIP1193Provider<
         return this.getResponse(result, payload)
       }
       case 'eth_sendTransaction': {
-        const [{ data, to, value }] = params as [SendTransactionParameters]
+        const [{ data, input, from, to, value }] = params as [
+          SendTransactionParameters & { input?: Hex; from?: Hex },
+        ]
 
         if (!to) throw new Error('Missing to address')
+        if (from) await this.validateAddress(from)
+        if (data !== undefined && input !== undefined && data !== input) {
+          throw new Error(
+            'Conflicting data and input fields in eth_sendTransaction',
+          )
+        }
 
         const userOpHash = await this.bundlerClient.sendUserOperation({
           calls: [
             {
               to,
               value: value ?? BigInt(0),
-              data: data ?? '0x',
+              data: data ?? input ?? '0x',
             },
           ],
           account: this.bundlerClient.account,
         })
 
-        const { receipt } =
+        const { receipt, success } =
           await this.bundlerClient.waitForUserOperationReceipt({
             hash: userOpHash,
           })
+
+        if (success === false) {
+          throw new Error(
+            `UserOperation reverted onchain (transactionHash: ${receipt.transactionHash})`,
+          )
+        }
 
         return this.getResponse(receipt.transactionHash, payload)
       }

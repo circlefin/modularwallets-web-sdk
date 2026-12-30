@@ -49,7 +49,7 @@ export async function registerRecoveryAddress(
   client: Client<Transport, Chain | undefined, SmartAccount | undefined>,
   params: RegisterRecoveryAddressParameters,
 ): Promise<SendUserOperationReturnType> {
-  const account = client.account ?? params.account
+  const account = params.account ?? client.account
   if (!account) {
     throw new Error('Account is required')
   }
