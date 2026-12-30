@@ -213,7 +213,7 @@ export async function toCircleSmartAccount(
       async estimateGas(userOperation) {
         if (!deployed) {
           const code = await publicClient.getCode({
-            address: walletAddress ?? computeAddress(owner),
+            address: address ?? walletAddress ?? computeAddress(owner),
           })
 
           deployed = code !== '0x' && Boolean(code)

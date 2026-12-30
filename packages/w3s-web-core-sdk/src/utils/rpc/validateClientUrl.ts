@@ -23,7 +23,7 @@ export function validateClientUrl(clientUrl: string): boolean {
   try {
     const url = new URL(clientUrl)
     const urlPattern =
-      /^(https?:\/\/)([\da-zA-Z.-]+)(:[\d]{1,5})?([/\w .-]*)*(\?[^\s]*)?$/
+      /^(https?:\/\/)([\da-zA-Z.-]+)(:[\d]{1,5})?([/\w .-]*)(\?[^\s]*)?$/
 
     if (!urlPattern.test(clientUrl)) {
       return false

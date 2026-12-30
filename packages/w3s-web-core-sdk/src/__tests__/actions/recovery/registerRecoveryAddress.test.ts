@@ -286,7 +286,7 @@ describe('Actions > recovery > registerRecoveryAddress', () => {
     ).rejects.toThrow(errorMessage)
   })
 
-  it('should prefer client.account when both client and params provide an account', async () => {
+  it('should prefer params.account when both client and params provide an account', async () => {
     const clientAccount = account
     const paramsAccount = {
       ...account,
@@ -302,7 +302,7 @@ describe('Actions > recovery > registerRecoveryAddress', () => {
     expect(createAddressMapping).toHaveBeenCalledWith(
       clientWithAccount,
       expect.objectContaining({
-        walletAddress: clientAccount.address,
+        walletAddress: paramsAccount.address,
       }),
     )
 
